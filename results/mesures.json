@@ -5,6 +5,14 @@
     "table large : cases vides (%)": 82.1,
     "recherche à 3 critères, table large (ms)": 3.425,
     "recherche à 3 critères, EAV (ms)": 4.997,
-    "jointures en EAV pour 3 critères": 3
+    "jointures en EAV pour 3 critères": 3,
+    "expérience : EAV 1 critères, médiane (ms)": 5.431,
+    "expérience : EAV 1 critères, jointures": 1,
+    "expérience : EAV 2 critères, médiane (ms)": 4.285,
+    "expérience : EAV 2 critères, jointures": 2,
+    "expérience : EAV 3 critères, médiane (ms)": 6.262,
+    "expérience : EAV 3 critères, jointures": 3,
+    "expérience : EAV 4 critères, médiane (ms)": 3.69,
+    "expérience : EAV 4 critères, jointures": 4
   }
 }

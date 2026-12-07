@@ -8,7 +8,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 
 | Étape | Base | Mesure obtenue | Limite constatée | Pourquoi passer à la suivante |
 | --- | --- | --- | --- | --- |
-| 1 | PostgreSQL | | | |
+| 1 | PostgreSQL |cases vides (%)": 82.1 + nombre de jointure pour 3 critère: 3| le modèle fixe de colonnes ne suit pas des attributs variables : cases vides en table large, jointures multipliées en EAV| un document porte ses propres champs, sans colonnes vides ni jointures par critère |
 | 2 | MongoDB | | | |
 | 3 | Redis | | | |
 | 4 | Cassandra | | | |
