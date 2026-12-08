@@ -14,5 +14,25 @@
     "expérience : EAV 3 critères, jointures": 3,
     "expérience : EAV 4 critères, médiane (ms)": 3.69,
     "expérience : EAV 4 critères, jointures": 4
+  },
+  "etape 2": {
+    "location naïve : locations confirmées pour 10 unités": 47,
+    "location atomique : locations confirmées pour 10 unités": 10,
+    "lecture d'une fiche, 1 client, p95 (ms)": 1.337,
+    "lecture d'une fiche, 16 clients, p95 (ms)": 3.476,
+    "lecture d'une fiche, 16 clients, débit (par s)": 8512,
+    "lecture d'une fiche, 4 clients, p95 (ms)": 1.542,
+    "expérience : 1 clients, p95 (ms)": 1.164,
+    "expérience : 1 clients, débit (par s)": 1637,
+    "expérience : 2 clients, p95 (ms)": 1.396,
+    "expérience : 2 clients, débit (par s)": 2600,
+    "expérience : 4 clients, p95 (ms)": 1.798,
+    "expérience : 4 clients, débit (par s)": 3811,
+    "expérience : 8 clients, p95 (ms)": 2.396,
+    "expérience : 8 clients, débit (par s)": 5626,
+    "expérience : 16 clients, p95 (ms)": 3.918,
+    "expérience : 16 clients, débit (par s)": 7847,
+    "expérience : 32 clients, p95 (ms)": 9.181,
+    "expérience : 32 clients, débit (par s)": 7880
   }
 }
