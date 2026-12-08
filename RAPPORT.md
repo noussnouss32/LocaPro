@@ -8,8 +8,8 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 
 | Étape | Base | Mesure obtenue | Limite constatée | Pourquoi passer à la suivante |
 | --- | --- | --- | --- | --- |
-| 1 | PostgreSQL |cases vides (%)": 82.1 + nombre de jointure pour 3 critère: 3| le modèle fixe de colonnes ne suit pas des attributs variables : cases vides en table large, jointures multipliées en EAV (explication plus détaillé dans fin du code de étape1)| un document porte ses propres champs, sans colonnes vides ni jointures par critère |
-| 2 | MongoDB | location atomique : locations confirmées pour 10 unités : 10, pour 32 clients, p95 (ms) : 9.181 + débit (par s) : 7880 | le temps de réponse augmente avec le nombre de clients et le débit stagne à un moment donné à cause du travail répetitif de chercher en mémoire des fiches inchangés (explication plus détaillé dans fin du code de étape2)|Redis évite le travail que chaque lecture refait avec un cache et permet l'usage de panier éphémère|
+| 1 | PostgreSQL |cases vides (%)": 82.1 + nombre de jointure pour 3 critère: 3| le modèle fixe de colonnes ne suit pas des attributs variables : cases vides en table large, jointures multipliées en EAV (explication plus détaillé à la fin du code de étape1)| un document porte ses propres champs, sans colonnes vides ni jointures par critère |
+| 2 | MongoDB | location atomique : locations confirmées pour 10 unités : 10, pour 32 clients, p95 (ms) : 9.181 + débit (par s) : 7880 | le temps de réponse augmente avec le nombre de clients et le débit stagne à un moment donné à cause du travail répetitif de chercher en mémoire des fiches inchangés (explication plus détaillé à la fin du code de étape2)|Redis évite le travail que chaque lecture refait avec un cache et permet l'usage de panier éphémère|
 | 3 | Redis | | | |
 | 4 | Cassandra | | | |
 | 5 | Neo4j | | | |
