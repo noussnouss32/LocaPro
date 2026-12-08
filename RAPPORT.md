@@ -10,7 +10,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | --- | --- | --- | --- | --- |
 | 1 | PostgreSQL |cases vides (%)": 82.1 + nombre de jointure pour 3 critère: 3| le modèle fixe de colonnes ne suit pas des attributs variables : cases vides en table large, jointures multipliées en EAV (explication plus détaillé à la fin du code de étape1)| un document porte ses propres champs, sans colonnes vides ni jointures par critère |
 | 2 | MongoDB | location atomique : locations confirmées pour 10 unités : 10, pour 32 clients, p95 (ms) : 9.181 + débit (par s) : 7880 | le temps de réponse augmente avec le nombre de clients et le débit stagne à un moment donné à cause du travail répetitif de chercher en mémoire des fiches inchangés (explication plus détaillé à la fin du code de étape2)|Redis évite le travail que chaque lecture refait avec un cache et permet l'usage de panier éphémère|
-| 3 | Redis | | | |
+| 3 | Redis |MongoDB avec 16 clients p95 (ms)': 8.033, cache avec 16 clients p95 (ms)': 2.371, la durée d’un tarif périmé (cache de 10 s): 10.0, un an d'historique en mémoire (Go)": 413 |tout doit tenir en mémoire sur une machine (413 Go contre 8 Go), et le cache peut servir un tarif périmé pendant toute sa durée de vie. (explication plus détaillé à la fin du code de étape3)| Il faut une base qui écrit sur disque, répartit les données sur plusieurs machines et les copie d'où l'usage de Cassandra|
 | 4 | Cassandra | | | |
 | 5 | Neo4j | | | |
 | 6 | pgvector | | | |
