@@ -11,7 +11,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 1 | PostgreSQL |cases vides (%)": 82.1 + nombre de jointure pour 3 critère: 3| le modèle fixe de colonnes ne suit pas des attributs variables : cases vides en table large, jointures multipliées en EAV (explication plus détaillé à la fin du code de étape1)| un document porte ses propres champs, sans colonnes vides ni jointures par critère |
 | 2 | MongoDB | location atomique : locations confirmées pour 10 unités : 10, pour 32 clients, p95 (ms) : 9.181 + débit (par s) : 7880 | le temps de réponse augmente avec le nombre de clients et le débit stagne à un moment donné à cause du travail répetitif de chercher en mémoire des fiches inchangés (explication plus détaillé à la fin du code de étape2)|Redis évite le travail que chaque lecture refait avec un cache et permet l'usage de panier éphémère|
 | 3 | Redis |MongoDB avec 16 clients p95 (ms)': 8.033, cache avec 16 clients p95 (ms)': 2.371, la durée d’un tarif périmé (cache de 10 s): 10.0, un an d'historique en mémoire (Go)": 413 |tout doit tenir en mémoire sur une machine (413 Go contre 8 Go), et le cache peut servir un tarif périmé pendant toute sa durée de vie. (explication plus détaillé à la fin du code de étape3)| Il faut une base qui écrit sur disque, répartit les données sur plusieurs machines et les copie d'où l'usage de Cassandra|
-| 4 | Cassandra | | | |
+| 4 | Cassandra | ONE répond (3.528 ms), QUORUM  répond (4.746 ms), ALL ÉCHEC (Unavailable) |Avec une seconde table partitionnée par équipement, on a un gain de ×7,8 qui se paie par une double écriture de chaque événement, 100 000 lignes dupliquées (le double de place disque) et par la charge de maintenir les deux tables cohérentes. | Cependant pour repondre à « les clients qui ont loué cet équipement ont aussi loué »  sans jointure demande deux tables écrites en double et un code applicatif qui fait les lectures en chaîne puis compte les résultats, ce qui est lourd (une lecture par client) : c'est cette limite qui justifie le passage à Neo4j, où l'on suit directement les liens.|
 | 5 | Neo4j | | | |
 | 6 | pgvector | | | |
 | 7 | Assemblage | | | |
@@ -21,7 +21,10 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 ## Questions de l'étape 4
 
 - Avec N = 3, quels couples (R, W) garantissent de relire la dernière écriture ?
+ Les couples (R, W) qui garantissent de relire la dernière écriture sont ceux où R + W > 3, soit (1,3), (2,2), (2,3), (3,1), (3,2) et (3,3), le plus courant étant (2,2) avec `QUORUM` en lecture et en écriture, car il tolère une panne. 
+
 - Pourquoi `QUORUM` survit-il à la panne d'un nœud, et pas `ALL` ?
+Avec N = 3, `QUORUM` exige 2 réponses sur 3 : si un nœud tombe, il en reste 2 et la lecture réussit, alors que `ALL` exige les 3 réponses et échoue dès qu'un nœud manque.
 
 ## Questions de l'étape 7
 

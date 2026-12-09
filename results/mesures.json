@@ -47,5 +47,20 @@
     "expérience : tarif périmé (s), cache de 5 s": 5.0,
     "expérience : tarif périmé (s), cache de 10 s": 10.0,
     "expérience : tarif périmé (s), cache de 30 s": 27.1
+  },
+  "etape 4": {
+    "débit d'écriture (événements par seconde)": 2661,
+    "20 dernières pages d'un client (ms)": 2.507,
+    "requête hors clé avec ALLOW FILTERING (ms)": 64.047,
+    "lecture ONE, 3 nœuds en service": "répond (4.0 ms)",
+    "lecture QUORUM, 3 nœuds en service": "répond (4.609 ms)",
+    "lecture ALL, 3 nœuds en service": "répond (4.782 ms)",
+    "lecture ONE, 2 nœuds en service": "répond (3.528 ms)",
+    "lecture QUORUM, 2 nœuds en service": "répond (4.746 ms)",
+    "lecture ALL, 2 nœuds en service": "ÉCHEC (Unavailable)",
+    "expérience : ALLOW FILTERING, médiane (ms)": 43.724,
+    "expérience : seconde table, médiane (ms)": 5.641,
+    "expérience : gain (×)": 7.8,
+    "expérience : lignes dans la seconde table": 100000
   }
 }
