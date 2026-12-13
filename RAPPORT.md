@@ -46,12 +46,14 @@ Une ligne par donnée de LocaPro.
 
 | Donnée | Base | Copies | Niveau de garantie | Mesure qui justifie ce choix |
 | --- | --- | --- | --- | --- |
-| Réservations et parc | | | | |
-| Catalogue des équipements | | | | |
-| Panier | | | | |
-| Cache des fiches, équipements les plus loués | | | | |
-| Historique de navigation | | | | |
-| Recommandations | | | | |
-| Recherche (mots et sens) | | | | |
+| Réservations et parc | PostgreSQL | 1 (source de vérité, fait foi) | Transaction « tout ou rien » et contrainte `quantite >= 0` : aucune surréservation | Table large : 82,1 % de cases vides ; 10 locations confirmées pour 10 unités avec 50 clients simultanés |
+| Catalogue des équipements | MongoDB | 1 document par équipement, copié depuis PostgreSQL | Mise à jour atomique du parc (`$inc` avec condition) ; lecture d'un bloc | Un document porte ses propres attributs, sans cases vides ni jointures (3 jointures en EAV pour 3 critères) |
+| Panier | Redis (hash) | 1 (éphémère, non répliqué) | Expiration après 30 min ; perte acceptable | Données éphémères qui encombrent MongoDB ; Redis les efface seul |
+| Cache des fiches, équipements les plus loués | Redis (cache avec expiration, sorted set) | 1 copie en cache de la fiche MongoDB ; le classement se reconstruit depuis PostgreSQL | Cohérence à terme : tarif périmé au plus pendant la durée du cache (10,0 s mesurés pour 10 s) | À 16 clients, p95 de 2,4 ms contre 8,0 ms pour MongoDB, et 14 415 contre 5 003 lectures/s |
+| Historique de navigation | Cassandra | 3 nœuds (N = 3) | `QUORUM` : survit à la panne d'un nœud (4,7 ms), alors que `ALL` échoue | Un an d'historique représente 413 Go, contre 8 Go de mémoire sur la machine : trop pour Redis |
+| Recommandations | Neo4j | 1 graphe, alimenté depuis PostgreSQL par la boîte d'envoi | Cohérence à terme (en retard pendant une panne, rattrapée ensuite) | 2 sauts : 9,3 ms contre 92,0 ms en SQL ; 3 sauts : 38,1 ms contre 2 095,4 ms |
+| Recherche (mots et sens) | PostgreSQL : plein texte et pgvector (HNSW) | 1 index vectoriel (vecteurs fournis) | Approchée : rappel@10 de 0,796 au mieux ; les mots garantissent les références exactes | MRR sur la référence : mots 1,0, sens 0,0, fusion 0,88 ; sur l'intention : fusion 0,75 contre 0,62 et 0,52 |
 
-**Ce qui casserait d'abord avec cent fois plus d'utilisateurs, et pourquoi :**
+**Ce qui casserait d'abord avec cent fois plus d'utilisateurs, et pourquoi :** 
+
+le premier point de rupture serait la chaîne PostgreSQL, `propager()`. Toutes les réservations passent par un seul PostgreSQL qui fait foi, et la propagation vers les trois autres bases se fait événement par événement : 756,8 ms pour 15 événements, soit environ 50 ms chacun. Une location directe coûte déjà 62 ms. À cent fois plus de locations, `propager()` ne tiendrait plus le rythme : les événements s'accumuleraient et les recommandations, l'historique et le classement prendraient un retard qui ne se rattrape plus. Ce retard est le coût de la cohérence à terme que nous avons choisie. Sur PostgreSQL, les équipements très demandés concentreraient les `UPDATE` du parc sur les mêmes lignes. Viendrait ensuite Redis, dont les 1 Go de mémoire (`maxmemory`) et le serveur unique, non répliqué, limitent le cache et les paniers. MongoDB, lui, saturait déjà à 16 clients (7 880 lectures/s, p95 de 9,2 ms à 32 clients), et le cache ne le protège que tant qu'il tient en mémoire. Cassandra et Neo4j, conçus pour être répartis ou rapides sur les liens, casseraient en dernier.
